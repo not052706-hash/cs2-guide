@@ -1,28 +1,45 @@
+/**
+ * @file Простейшая JSON-БД для хранения обращений пользователей.
+ * Хранит сообщения в файле `backend/data/messages.json`.
+ */
+
 const fs = require('fs');
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'data', 'messages.json');
-
-// Создаём папку data если её нет
 const dataDir = path.join(__dirname, 'data');
+const dbPath = path.join(dataDir, 'messages.json');
+
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
-
-// Создаём файл базы данных если его нет
 if (!fs.existsSync(dbPath)) {
   fs.writeFileSync(dbPath, JSON.stringify([], null, 2));
 }
 
-// Функции для работы с "базой данных"
+/**
+ * @typedef {Object} Message
+ * @property {number} id           Уникальный идентификатор (timestamp).
+ * @property {string} name         Имя отправителя.
+ * @property {string|null} email   Email отправителя или null.
+ * @property {string} question     Текст вопроса.
+ * @property {string} created_at   ISO-дата создания.
+ */
+
 const db = {
-  // Получить все сообщения
+  /**
+   * Возвращает все сохранённые сообщения.
+   * @returns {Message[]} Массив сообщений из JSON-файла.
+   */
   getAll: () => {
     const data = fs.readFileSync(dbPath, 'utf8');
     return JSON.parse(data);
   },
-  
-  // Добавить новое сообщение
+
+  /**
+   * Добавляет новое сообщение в БД.
+   * @param {{name: string, email: string|null, question: string}} message
+   * @returns {Message} Сохранённое сообщение с назначенными id и created_at.
+   */
   add: (message) => {
     const messages = db.getAll();
     const newMessage = {
@@ -36,6 +53,10 @@ const db = {
   }
 };
 
-console.log('✅ JSON база данных готова');
+// Грузим сообщение из констант, чтобы не хардкодить текст
+const MESSAGES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'constants', 'messages.json'), 'utf8')
+);
+console.log('✅', MESSAGES.db.ready);
 
 module.exports = db;

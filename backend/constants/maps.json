@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Mirage",
+    "tips": "Контролируй мид, используй Window smoke",
+    "smokes": "Window, CT, Jungle",
+    "training": "Aim Botz + Yprac преайм мид"
+  },
+  {
+    "name": "Inferno",
+    "tips": "Защищай Banana гранатами",
+    "smokes": "CT, гробы, тройка",
+    "training": "Yprac гранаты Banana"
+  },
+  {
+    "name": "Dust2",
+    "tips": "Контроль Long A и катакомбы",
+    "smokes": "Xbox, Mid Doors, окно B",
+    "training": "Aim Botz + Yprac лонг"
+  }
+]
