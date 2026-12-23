@@ -27,25 +27,8 @@
   </main>
 </div>
 
-<script>
-document.getElementById('contactForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = e.target.querySelector('button');
-  const originalText = btn.innerText;
-  btn.innerText = 'Отправка...'; btn.disabled = true;
-  try {
-    const res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: document.getElementById('name').value, email: document.getElementById('email').value, question: document.getElementById('question').value })
-    });
-    const data = await res.json();
-    if (data.success) { document.getElementById('status').innerHTML = '<div class="bg-green-600/20 text-green-400 p-2 rounded mt-2">Спасибо! Ваш вопрос сохранен.</div>'; document.getElementById('contactForm').reset(); setTimeout(() => document.getElementById('status').innerHTML = '', 3000); }
-    else throw new Error();
-  } catch (err) { document.getElementById('status').innerHTML = '<div class="bg-red-600/20 text-red-400 p-2 rounded mt-2">Ошибка. Попробуйте позже.</div>'; }
-  finally { btn.innerText = originalText; btn.disabled = false; }
-});
-</script>
+
 <script type="module" src="/js/components/Sidebar.js"></script>
+<script type="module" src="/js/pages/ContactPage.js"></script>
 </body>
 </html>

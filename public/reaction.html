@@ -16,7 +16,7 @@
     <h1 class="text-4xl font-bold text-white mb-2 text-center">Тест на реакцию</h1>
     <p class="text-gray-400 mb-6 text-center">Нажми пробел или кликни когда экран станет зелёным</p>
 
-    <div id="reactionBox" class="reaction-box w-full h-96 rounded-2xl flex items-center justify-center shadow-2xl transition-all duration-75 bg-blue-600 cursor-pointer" onclick="handleClick()">
+    <div id="reactionBox" class="reaction-box w-full h-96 rounded-2xl flex items-center justify-center shadow-2xl transition-all duration-75 bg-blue-600 cursor-pointer">
       <div class="text-center">
         <div id="statusText" class="text-4xl font-bold text-white drop-shadow-lg">ГОТОВ?</div>
         <p id="instructionText" class="text-white/80 mt-4 text-lg">Нажми пробел или кликни чтобы начать</p>
@@ -29,27 +29,14 @@
       <div class="glass-card glass-blue rounded-2xl p-4 text-center"><p class="text-gray-400 text-sm">ПОСЛЕДНИЙ РЕЗУЛЬТАТ</p><p id="lastTime" class="text-3xl font-bold text-blue-400 mono">—</p></div>
     </div>
 
-    <div class="text-center mt-6"><button onclick="resetTest()" class="bg-gray-700 hover:bg-red-600 px-6 py-2 rounded-lg transition">Сбросить статистику</button></div>
+    <div class="text-center mt-6"><button id="resetTestBtn" class="bg-gray-700 hover:bg-red-600 px-6 py-2 rounded-lg transition">Сбросить статистику</button></div>
     <div class="glass-card glass-blue rounded-2xl p-5 mt-6"><h3 class="text-lg font-bold text-gray-300 mb-2">Результаты попыток:</h3><div id="resultsList" class="flex flex-wrap gap-2"><span class="text-gray-500 text-sm">Пока нет результатов</span></div></div>
     <div class="glass-card glass-blue rounded-2xl p-5 mt-6"><p class="text-sm text-blue-300">Средняя реакция про-игроков — 150-200 мс. Тренируйся!</p></div>
   </main>
 </div>
 
-<script>
-let testState = 'idle', timeoutId = null, startTime = 0, attempt = 1, bestReaction = null, results = [];
-const reactionBox = document.getElementById('reactionBox'), statusText = document.getElementById('statusText'), instructionText = document.getElementById('instructionText');
-const bestTimeEl = document.getElementById('bestTime'), attemptCountEl = document.getElementById('attemptCount'), lastTimeEl = document.getElementById('lastTime'), resultsList = document.getElementById('resultsList');
 
-function loadStats() { const saved = localStorage.getItem('cs2_reaction_stats'); if (saved) { const data = JSON.parse(saved); bestReaction = data.bestReaction; results = data.results || []; attempt = data.attempt || 1; updateDisplay(); } }
-function saveStats() { localStorage.setItem('cs2_reaction_stats', JSON.stringify({ bestReaction, results, attempt })); }
-function updateDisplay() { bestTimeEl.innerText = (bestReaction && bestReaction !== Infinity) ? bestReaction + ' ms' : '—'; attemptCountEl.innerText = attempt + ' / 3'; resultsList.innerHTML = results.length ? results.map((r, i) => `<span class="px-3 py-1 rounded-full text-sm ${r === 'false start' ? 'bg-red-600/30 text-red-400' : (r <= 200 ? 'bg-green-600/30 text-green-400' : 'bg-yellow-600/30 text-yellow-400')}">${i+1}. ${r === 'false start' ? 'Фальшстарт' : r + ' ms'}</span>`).join('') : '<span class="text-gray-500 text-sm">Пока нет результатов</span>'; }
-function resetTest() { if (timeoutId) clearTimeout(timeoutId); testState = 'idle'; attempt = 1; bestReaction = null; results = []; saveStats(); updateDisplay(); reactionBox.classList.remove('waiting'); reactionBox.style.backgroundColor = '#2563eb'; statusText.innerText = 'ГОТОВ?'; instructionText.innerText = 'Нажми пробел или кликни чтобы начать'; lastTimeEl.innerText = '—'; }
-function startWaiting() { if (testState !== 'idle') return; testState = 'waiting'; reactionBox.style.backgroundColor = '#2563eb'; statusText.innerText = 'ЖДИ...'; instructionText.innerText = 'Не нажимай! Жди зелёный свет'; reactionBox.classList.add('waiting'); const delay = Math.random() * 4000 + 1000; timeoutId = setTimeout(() => { if (testState === 'waiting') { testState = 'ready'; reactionBox.style.backgroundColor = '#22c55e'; statusText.innerText = 'ЖМИ!'; instructionText.innerText = 'БЫСТРО! Нажми пробел или кликни!'; reactionBox.classList.remove('waiting'); startTime = performance.now(); } }, delay); }
-function handleReaction() { if (testState === 'idle') startWaiting(); else if (testState === 'waiting') { if (timeoutId) clearTimeout(timeoutId); testState = 'idle'; reactionBox.classList.remove('waiting'); reactionBox.style.backgroundColor = '#ef4444'; statusText.innerText = 'ФАЛЬШСТАРТ!'; instructionText.innerText = 'Ты нажал слишком рано. Начни заново!'; results.push('false start'); saveStats(); updateDisplay(); setTimeout(() => { if (testState === 'idle') { reactionBox.style.backgroundColor = '#2563eb'; statusText.innerText = 'ГОТОВ?'; instructionText.innerText = 'Нажми пробел или кликни чтобы начать'; } }, 1000); } else if (testState === 'ready') { const reactionTime = Math.round(performance.now() - startTime); testState = 'idle'; reactionBox.classList.remove('waiting'); reactionBox.style.backgroundColor = '#22c55e'; statusText.innerText = `✅ ${reactionTime} ms`; instructionText.innerText = reactionTime <= 200 ? 'Отлично! Про-уровень!' : (reactionTime <= 300 ? 'Хорошо!' : 'Тренируйся больше!'); results.push(reactionTime); if (!bestReaction || reactionTime < bestReaction) bestReaction = reactionTime; lastTimeEl.innerText = reactionTime + ' ms'; saveStats(); updateDisplay(); attempt++; if (attempt > 3) { statusText.innerText = 'ТЕСТ ЗАВЕРШЁН!'; instructionText.innerText = `Лучшее время: ${bestReaction ? bestReaction + ' ms' : '—'}. Нажми "Сбросить" чтобы пройти заново.`; reactionBox.style.backgroundColor = '#475569'; testState = 'completed'; } else { setTimeout(() => { if (testState === 'idle') { reactionBox.style.backgroundColor = '#2563eb'; statusText.innerText = 'ГОТОВ?'; instructionText.innerText = 'Нажми пробел или кликни чтобы продолжить'; updateDisplay(); } }, 1500); } } }
-function handleClick() { if (testState === 'completed') return; handleReaction(); }
-document.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'Spacebar') { e.preventDefault(); if (testState !== 'completed') handleReaction(); } });
-loadStats(); updateDisplay();
-</script>
 <script type="module" src="/js/components/Sidebar.js"></script>
+<script type="module" src="/js/pages/ReactionPage.js"></script>
 </body>
 </html>

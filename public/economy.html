@@ -19,35 +19,15 @@
       <div class="mb-4"><label class="block text-gray-300 mb-1">Твой баланс в этом раунде:</label><input type="number" id="money" value="5000" class="w-full"></div>
       <div class="mb-4"><label class="block text-gray-300 mb-1">Счёт раундов (наши - их):</label><div class="flex gap-4"><input type="number" id="ourScore" value="5" class="w-1/2"><span class="text-2xl">-</span><input type="number" id="theirScore" value="5" class="w-1/2"></div></div>
       <div class="mb-4"><label class="block text-gray-300 mb-1">Результат предыдущего раунда:</label><select id="lastRoundResult" class="w-full"><option value="win">Победа (выжил)</option><option value="winDied">Победа (умер)</option><option value="lossBombPlanted">Поражение (посадил бомбу)</option><option value="loss">Поражение (умер)</option><option value="lossSaved">Поражение (сохранил оружие)</option></select></div>
-      <button onclick="calculateEconomy()" class="w-full bg-brand-green hover:bg-brand-green-dark py-3 rounded-lg font-bold transition">Рассчитать</button>
+      <button id="calcBtn" class="w-full bg-brand-green hover:bg-brand-green-dark py-3 rounded-lg font-bold transition">Рассчитать</button>
       <div id="result" class="mt-6 p-4 rounded-lg bg-brand-panel text-center"><p class="text-gray-400">Нажми "Рассчитать" чтобы получить рекомендацию</p></div>
     </div>
     <div class="glass-card glass-green rounded-2xl p-5 mt-6"><h3 class="font-bold text-brand-green mb-2">Как работает экономика в CS2?</h3><ul class="text-sm text-gray-300 list-disc list-inside"><li>Победа: +3250$ (выжил) / +3500$ (умер)</li><li>Поражение с посадкой бомбы: +800$ + бонус за проигрыш</li><li>Бонус за проигрыш: 1400$ → 1900$ → 2400$ → 2900$ → 3400$</li></ul></div>
   </main>
 </div>
 
-<script>
-function calculateEconomy() {
-  let money = parseInt(document.getElementById('money').value) || 0;
-  let ourScore = parseInt(document.getElementById('ourScore').value) || 0;
-  let theirScore = parseInt(document.getElementById('theirScore').value) || 0;
-  let lastRound = document.getElementById('lastRoundResult').value;
-  let nextMoney = money;
-  switch(lastRound) {
-    case 'win': nextMoney += 3250; break;
-    case 'winDied': nextMoney += 3500; break;
-    case 'lossBombPlanted': nextMoney += 800 + 1400; break;
-    case 'loss': nextMoney += 1400; break;
-    case 'lossSaved': nextMoney += 0; break;
-  }
-  let recommendation = "";
-  if (nextMoney >= 4700) recommendation = "Покупай полный бай (AK/M4 + броня + гранаты)";
-  else if (nextMoney >= 2500) recommendation = "Форс-бай (SMG/Deagle + броня + 1-2 гранаты)";
-  else if (nextMoney >= 2000) recommendation = "Частичный бай (Deagle + броня)";
-  else recommendation = "Сейв (не покупай ничего)";
-  document.getElementById('result').innerHTML = `<p class="text-lg font-bold text-green-400 mb-2">Будет в следующем раунде: ${nextMoney}$</p><p class="text-md text-green-400">${recommendation}</p>`;
-}
-</script>
+
 <script type="module" src="/js/components/Sidebar.js"></script>
+<script type="module" src="/js/pages/EconomyPage.js"></script>
 </body>
 </html>
