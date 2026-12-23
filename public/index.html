@@ -164,49 +164,8 @@
   </main>
 </div>
 
-<script>
-  // Загрузка статистики из localStorage
-  // Статистика сайдбара теперь в Sidebar.js
 
-  // Загрузка лучшего времени реакции
-  function loadReactionBest() {
-    const saved = localStorage.getItem('cs2_reaction_stats');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.bestReaction && data.bestReaction !== Infinity) {
-        document.getElementById('reactionBest').innerText = data.bestReaction + 'ms';
-      } else {
-        document.getElementById('reactionBest').innerText = '—';
-      }
-    }
-  }
-  loadReactionBest();
-
-  // Экономика: интерактив
-  const budgetSelect = document.getElementById('budgetSelect');
-  const budgetFill = document.getElementById('budgetFill');
-  const budgetPercent = document.getElementById('budgetPercent');
-  const ecoRecommendation = document.getElementById('ecoRecommendation');
-
-  function updateEconomy(value) {
-    let percent = (value / 5000) * 100;
-    if (percent > 100) percent = 100;
-    budgetFill.style.width = percent + '%';
-    budgetPercent.innerText = Math.round(percent) + '%';
-    let recommendation = '';
-    if (value < 1000) recommendation = 'Сейв — копи деньги';
-    else if (value < 2000) recommendation = 'Форс-бай (SMG + броня)';
-    else if (value < 3000) recommendation = 'Частичный бай (Deagle + броня)';
-    else if (value < 4000) recommendation = 'Почти полный бай';
-    else recommendation = 'Полный бай (винтовка + броня + гранаты)';
-    ecoRecommendation.innerText = recommendation;
-  }
-  budgetSelect.addEventListener('change', (e) => {
-    const val = parseInt(e.target.value, 10);
-    updateEconomy(val);
-  });
-  updateEconomy(4500);
-</script>
 <script type="module" src="/js/components/Sidebar.js"></script>
+<script type="module" src="/js/pages/IndexPage.js"></script>
 </body>
 </html>
